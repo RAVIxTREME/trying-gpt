@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <!-- Responsive -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Music Player</title>
+
+    <style>
+        /* =========================
+           RESET
+        ========================= */
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #000;
+            color: #fff;
+            overflow: hidden;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+
+        /* =========================
+           APP LAYOUT
+        ========================= */
+
+        .app {
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            grid-template-rows: 1fr 90px;
+        }
+
+
+        /* =========================
+           SIDEBAR
+        ========================= */
+
+        .sidebar {
+            grid-row: 1;
+            background: #050505;
+            padding: 24px 14px;
+            overflow-y: auto;
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 35px;
+            padding: 0 12px;
+        }
+
+        .logo span {
+            color: #1db954;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .menu a {
+            padding: 13px 12px;
+            border-radius: 7px;
+            color: #b3b3b3;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #1a1a1a;
+            color: #fff;
+        }
+
+        .menu-icon {
+            margin-right: 12px;
+        }
+
+        .sidebar-title {
+            color: #888;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 30px 12px 12px;
+            text-transform: uppercase;
+        }
+
+        .playlist-link {
+            display: block;
+            color: #aaa;
+            padding: 8px 12px;
+            font-size: 14px;
+        }
+
+        .playlist-link:hover {
+            color: white;
+        }
+
+
+        /* =========================
+           MAIN
+        ========================= */
+
+        .main {
+            background:
+                linear-gradient(
+                    to bottom,
+                    #202020 0,
+                    #121212 280px,
+                    #121212 100%
+                );
+
+            overflow-y: auto;
+            padding-bottom: 110px;
+        }
+
+
+        /* =========================
+           TOP BAR
+        ========================= */
+
+        .topbar {
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            font-size: 17px;
+        }
+
+        .search {
+            display: flex;
+            align-items: center;
+            background: white;
+            color: #222;
+            border-radius: 30px;
+            width: min(360px, 40vw);
+            padding: 9px 15px;
+        }
+
+        .search input {
+            width: 100%;
+            border: none;
+            outline: none;
+            margin-left: 10px;
+            background: transparent;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #080808;
+            padding: 5px 12px 5px 5px;
+            border-radius: 25px;
+        }
+
+        .profile-img {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #333;
+        }
+
+
+        /* =========================
+           CONTENT
+        ========================= */
+
+        .content {
+            padding: 10px 28px 40px;
+        }
+
+        .section {
+            margin-top: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+
+        .section-header h2 {
+            font-size: 23px;
+        }
+
+        .show-all {
+            color: #aaa;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .show-all:hover {
+            color: white;
+        }
+
+
+        /* =========================
+           HERO
+        ========================= */
+
+        .hero {
+            padding-top: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(30px, 5vw, 48px);
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            color: #bbb;
+        }
+
+
+        /* =========================
+           QUICK PLAYLISTS
+        ========================= */
+
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .quick-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            min-height: 70px;
+            transition: 0.25s;
+        }
+
+        .quick-card:hover {
+            background: rgba(255,255,255,0.17);
+        }
+
+        .quick-card img {
+            width: 70px;
+            height: 70px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .quick-card span {
+            padding: 12px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           CARD GRID
+        ========================= */
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(140px, 1fr));
+            gap: 18px;
+        }
+
+        .music-card {
+            background: #181818;
+            padding: 14px;
+            border-radius: 8px;
+            transition: 0.25s;
+            cursor: pointer;
+            min-width: 0;
+        }
+
+        .music-card:hover {
+            background: #242424;
+            transform: translateY(-3px);
+        }
+
+        .cover {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            background: #282828;
+            border-radius: 5px;
+            margin-bottom: 12px;
+        }
+
+        .music-card h3 {
+            font-size: 15px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .music-card p {
+            color: #aaa;
+            font-size: 13px;
+            margin-top: 7px;
+            line-height: 1.4;
+        }
+
+
+        /* =========================
+           BOTTOM PLAYER
+        ========================= */
+
+        .player {
+            grid-column: 1 / -1;
+            background: #101010;
+            border-top: 1px solid #252525;
+
+            display: grid;
+            grid-template-columns: 30% 40% 30%;
+            align-items: center;
+
+            padding: 10px 18px;
+            z-index: 100;
+        }
+
+        .now-playing {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .now-playing img {
+            width: 55px;
+            height: 55px;
+            object-fit: cover;
+            background: #333;
+            border-radius: 4px;
+        }
+
+        .song-info {
+            min-width: 0;
+        }
+
+        .song-info h4 {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .song-info p {
+            color: #aaa;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .like-btn {
+            background: transparent;
+            color: #aaa;
+            font-size: 18px;
+        }
+
+
+        /* PLAYER CENTER */
+
+        .player-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .control-btn {
+            background: transparent;
+            color: #aaa;
+            font-size: 16px;
+        }
+
+        .control-btn:hover {
+            color: white;
+        }
+
+        .play-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: white;
+            color: black;
+            font-size: 15px;
+        }
+
+        .progress-container {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 10px;
+            color: #aaa;
+        }
+
+        .progress {
+            height: 4px;
+            flex: 1;
+            appearance: none;
+            border-radius: 5px;
+            background: #555;
+            cursor: pointer;
+        }
+
+
+        /* PLAYER RIGHT */
+
+        .player-right {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .volume {
+            width: 100px;
+        }
+
+
+        /* =========================
+           MOBILE NAV
+        ========================= */
+
+        .mobile-nav {
+            display: none;
+        }
+
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 1100px) {
+
+            .card-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .quick-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+
+        @media (max-width: 800px) {
+
+            .app {
+                grid-template-columns: 75px 1fr;
+            }
+
+            .sidebar {
+                padding: 20px 8px;
+            }
+
+            .logo {
+                text-align: center;
+                padding: 0;
+                font-size: 20px;
+            }
+
+            .menu a {
+                text-align: center;
+                font-size: 0;
+            }
+
+            .menu-icon {
+                font-size: 20px;
+                margin: 0;
+            }
+
+            .sidebar-title,
+            .playlist-link {
+                display: none;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .player {
+                grid-template-columns: 35% 65%;
+            }
+
+            .player-right {
+                display: none;
+            }
+        }
+
+
+        @media (max-width: 600px) {
+
+            body {
+                overflow: hidden;
+            }
+
+            .app {
+                display: block;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .main {
+                height: calc(100vh - 145px);
+                padding-bottom: 0;
+            }
+
+            .topbar {
+                padding: 0 15px;
+            }
+
+            .navigation-buttons {
+                display: none;
+            }
+
+            .search {
+                width: 65%;
+            }
+
+            .profile {
+                padding: 4px;
+            }
+
+            .profile span {
+                display: none;
+            }
+
+            .content {
+                padding: 10px 15px 30px;
+            }
+
+            .quick-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .quick-card img {
+                width: 55px;
+                height: 55px;
+            }
+
+            .quick-card {
+                min-height: 55px;
+            }
+
+            .quick-card span {
+                font-size: 12px;
+                padding: 8px;
+            }
+
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .music-card {
+                padding: 10px;
+            }
+
+            .section-header h2 {
+                font-size: 19px;
+            }
+
+            .show-all {
+                font-size: 11px;
+            }
+
+            .player {
+                height: 75px;
+                position: fixed;
+                bottom: 55px;
+                left: 0;
+                right: 0;
+                display: flex;
+                justify-content: space-between;
+            }
+
+            .now-playing img {
+                width: 45px;
+                height: 45px;
+            }
+
+            .player-center {
+                width: auto;
+            }
+
+            .progress-container {
+                display: none;
+            }
+
+            .controls {
+                gap: 13px;
+            }
+
+            .controls .control-btn:nth-child(1),
+            .controls .control-btn:nth-child(4) {
+                display: none;
+            }
+
+            .mobile-nav {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 55px;
+                background: #090909;
+
+                display: flex;
+                justify-content: space-around;
+                align-items: center;
+
+                z-index: 200;
+                border-top: 1px solid #222;
+            }
+
+            .mobile-nav a {
+                color: #999;
+                font-size: 11px;
+                text-align: center;
+            }
+
+            .mobile-nav a.active {
+                color: white;
+            }
+
+            .mobile-nav-icon {
+                display: block;
+                font-size: 18px;
+                margin-bottom: 3px;
+            }
+        }
+
+
+        @media (max-width: 380px) {
+
+            .card-grid {
+                gap: 8px;
+            }
+
+            .music-card {
+                padding: 8px;
+            }
+
+            .music-card h3 {
+                font-size: 13px;
+            }
+
+            .music-card p {
+                font-size: 11px;
+            }
+
+            .quick-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+<div class="app">
+
+    <!-- =========================
+         SIDEBAR
+    ========================== -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <span>●</span> Music
+        </div>
+
+        <nav class="menu">
+
+            <a href="#" class="active">
+                <span class="menu-icon">⌂</span>
+                Home
+            </a>
+
+            <a href="#">
+                <span class="menu-icon">⌕</span>
+                Search
+            </a>
+
+            <a href="#">
+                <span class="menu-icon">▣</span>
+                Your Library
+            </a>
+
+        </nav>
+
+
+        <div class="sidebar-title">
+            Your Playlists
+        </div>
+
+        <!-- Replace these with your playlists -->
+
+        <a class="playlist-link" href="#">My Playlist #1</a>
+        <a class="playlist-link" href="#">Workout Music</a>
+        <a class="playlist-link" href="#">Chill Vibes</a>
+        <a class="playlist-link" href="#">Favorites</a>
+        <a class="playlist-link" href="#">Gaming Music</a>
+        <a class="playlist-link" href="#">Study Music</a>
+
+    </aside>
+
+
+
+    <!-- =========================
+         MAIN CONTENT
+    ========================== -->
+
+    <main class="main">
+
+        <!-- TOP BAR -->
+
+        <header class="topbar">
+
+            <div class="navigation-buttons">
+                <button class="nav-btn">‹</button>
+                <button class="nav-btn">›</button>
+            </div>
+
+
+            <div class="search">
+                🔍
+                <input
+                    type="text"
+                    placeholder="What do you want to play?"
+                >
+            </div>
+
+
+            <div class="profile">
+
+                <!-- ADD YOUR PROFILE IMAGE -->
+                <img
+                    src="images/profile.jpg"
+                    class="profile-img"
+                    alt="Profile"
+                >
+
+                <span>Ravi</span>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- CONTENT -->
+
+        <div class="content">
+
+
+            <!-- HERO -->
+
+            <section class="hero">
+
+                <h1>Good evening</h1>
+
+                <p>
+                    Welcome back. Choose something to play.
+                </p>
+
+            </section>
+
+
+
+            <!-- QUICK PLAYLISTS -->
+
+            <section class="section">
+
+                <div class="section-header">
+                    <h2>Quick picks</h2>
+                    <a href="#" class="show-all">Show all</a>
+                </div>
+
+
+                <div class="quick-grid">
+
+                    <div class="quick-card">
+
+                        <img
+                            src="images/playlist1.jpg"
+                            alt="Playlist"
+                        >
+
+                        <span>Liked Songs</span>
+
+                    </div>
+
+
+                    <div class="quick-card">
+
+                        <img
+                            src="images/playlist2.jpg"
+                            alt="Playlist"
+                        >
+
+                        <span>My Playlist</span>
+
+                    </div>
+
+
+                    <div class="quick-card">
+
+                        <img
+                            src="images/playlist3.jpg"
+                            alt="Playlist"
+                        >
+
+                        <span>Chill Vibes</span>
+
+                    </div>
+
+
+                    <div class="quick-card">
+
+                        <img
+                            src="images/playlist4.jpg"
+                            alt="Playlist"
+                        >
+
+                        <span>Gaming</span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- RECENTLY PLAYED -->
+
+            <section class="section">
+
+                <div class="section-header">
+
+                    <h2>Recently played</h2>
+
+                    <a href="#" class="show-all">
+                        Show all
+                    </a>
+
+                </div>
+
+
+                <div class="card-grid">
+
+
+                    <!-- CARD 1 -->
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/song1.jpg"
+                            class="cover"
+                            alt="Song"
+                        >
+
+                        <h3>Song Name 01</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <!-- CARD 2 -->
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/song2.jpg"
+                            class="cover"
+                            alt="Song"
+                        >
+
+                        <h3>Song Name 02</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <!-- CARD 3 -->
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/song3.jpg"
+                            class="cover"
+                            alt="Song"
+                        >
+
+                        <h3>Song Name 03</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <!-- CARD 4 -->
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/song4.jpg"
+                            class="cover"
+                            alt="Song"
+                        >
+
+                        <h3>Song Name 04</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <!-- CARD 5 -->
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/song5.jpg"
+                            class="cover"
+                            alt="Song"
+                        >
+
+                        <h3>Song Name 05</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- MADE FOR YOU -->
+
+            <section class="section">
+
+                <div class="section-header">
+
+                    <h2>Made for you</h2>
+
+                    <a href="#" class="show-all">
+                        Show all
+                    </a>
+
+                </div>
+
+
+                <div class="card-grid">
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/album1.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Daily Mix 1</h3>
+
+                        <p>
+                            Your favorite artists and songs.
+                        </p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/album2.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Daily Mix 2</h3>
+
+                        <p>
+                            Music selected for you.
+                        </p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/album3.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Daily Mix 3</h3>
+
+                        <p>
+                            Discover something new.
+                        </p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/album4.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Daily Mix 4</h3>
+
+                        <p>
+                            More songs you might like.
+                        </p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/album5.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Daily Mix 5</h3>
+
+                        <p>
+                            Your personalized mix.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- POPULAR -->
+
+            <section class="section">
+
+                <div class="section-header">
+
+                    <h2>Popular albums</h2>
+
+                    <a href="#" class="show-all">
+                        Show all
+                    </a>
+
+                </div>
+
+
+                <div class="card-grid">
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/popular1.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Album Name</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/popular2.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Album Name</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/popular3.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Album Name</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/popular4.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Album Name</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+
+                    <div class="music-card">
+
+                        <img
+                            src="images/popular5.jpg"
+                            class="cover"
+                            alt="Album"
+                        >
+
+                        <h3>Album Name</h3>
+
+                        <p>Artist Name</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+        </div>
+
+    </main>
+
+
+
+    <!-- =========================
+         MUSIC PLAYER
+    ========================== -->
+
+    <footer class="player">
+
+
+        <!-- CURRENT SONG -->
+
+        <div class="now-playing">
+
+            <img
+                src="images/current-song.jpg"
+                alt="Current Song"
+            >
+
+            <div class="song-info">
+
+                <h4>Current Song</h4>
+
+                <p>Artist Name</p>
+
+            </div>
+
+            <button class="like-btn">
+                ♡
+            </button>
+
+        </div>
+
+
+
+        <!-- CONTROLS -->
+
+        <div class="player-center">
+
+            <div class="controls">
+
+                <button class="control-btn">
+                    🔀
+                </button>
+
+                <button class="control-btn">
+                    ⏮
+                </button>
+
+                <button class="play-btn" id="playBtn">
+                    ▶
+                </button>
+
+                <button class="control-btn">
+                    ⏭
+                </button>
+
+                <button class="control-btn">
+                    🔁
+                </button>
+
+            </div>
+
+
+            <div class="progress-container">
+
+                <span>0:00</span>
+
+                <input
+                    type="range"
+                    class="progress"
+                    min="0"
+                    max="100"
+                    value="0"
+                >
+
+                <span>3:45</span>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- RIGHT CONTROLS -->
+
+        <div class="player-right">
+
+            <span>▣</span>
+
+            <span>🔊</span>
+
+            <input
+                type="range"
+                class="volume"
+                min="0"
+                max="100"
+                value="70"
+            >
+
+            <span>⛶</span>
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- =========================
+         MOBILE NAVIGATION
+    ========================== -->
+
+    <nav class="mobile-nav">
+
+        <a href="#" class="active">
+
+            <span class="mobile-nav-icon">⌂</span>
+
+            Home
+
+        </a>
+
+
+        <a href="#">
+
+            <span class="mobile-nav-icon">⌕</span>
+
+            Search
+
+        </a>
+
+
+        <a href="#">
+
+            <span class="mobile-nav-icon">▣</span>
+
+            Library
+
+        </a>
+
+    </nav>
+
+
+    <!-- =========================
+         BASIC JAVASCRIPT
+    ========================== -->
+
+    <script>
+
+        const playBtn = document.getElementById("playBtn");
+
+        let playing = false;
+
+        playBtn.addEventListener("click", () => {
+
+            playing = !playing;
+
+            playBtn.textContent = playing ? "Ⅱ" : "▶";
+
+        });
+
+    </script>
+
+</body>
+</html>
